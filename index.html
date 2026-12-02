@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa - Estrazione Segreta</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #fdfbf7;
+      background-image: radial-gradient(#e5dec9 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .font-serif-festive {
+      font-family: 'Playfair Display', serif;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+    @keyframes popReveal {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-reveal {
+      animation: popReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between antialiased selection:bg-red-100 selection:text-red-900">
+
+  <!-- Barra superiore decorativa -->
+  <div class="w-full h-2 bg-gradient-to-r from-red-700 via-amber-500 to-emerald-700"></div>
+
+  <!-- Contenitore Principale -->
+  <main class="flex-grow flex items-center justify-center px-4 py-8 sm:py-12">
+    <div class="w-full max-w-xl">
+
+      <!-- ========================================================= -->
+      <!-- VISTA 1: ORGANIZZATORE (Generazione & Invio Link)         -->
+      <!-- ========================================================= -->
+      <section id="organizer-view" class="hidden">
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-xl border border-amber-100 overflow-hidden">
+          
+          <!-- Intestazione Card -->
+          <div class="bg-gradient-to-br from-red-700 via-red-800 to-emerald-900 px-6 py-8 sm:px-8 text-center text-white relative overflow-hidden">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 mb-4 text-3xl animate-float">
+              🎅
+            </div>
+            <h1 class="font-serif-festive text-3xl sm:text-4xl font-bold tracking-tight text-amber-50">
+              Secret Santa
+            </h1>
+            <p class="mt-2 text-red-100 text-sm sm:text-base max-w-md mx-auto">
+              Estrazione a ciclo unico segreta: nessuno pesca sé stesso e non ci sono coppie chiuse.
+            </p>
+          </div>
+
+          <!-- Corpo Card Organizzatore -->
+          <div class="p-6 sm:p-8 space-y-6">
+
+            <!-- Box Informazioni & Controllo Estrazione -->
+            <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                  <h2 class="font-semibold text-slate-900 text-sm sm:text-base">
+                    Estrazione pronta e sigillata
+                  </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                  ID Estrazione: <span id="draw-id-badge" class="font-mono font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">#---</span>
+                  • Gli abbinamenti sono nascosti.
+                </p>
+                <div class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 bg-emerald-100/80 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                  <span>🛡️</span>
+                  <span>Regola attiva: <strong>Alessia non pesca Francesco</strong> (ciclo unico garantito)</span>
+                </div>
+              </div>
+              <button
+                id="regenerate-btn"
+                type="button"
+                class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-amber-100/70 active:scale-95 text-slate-800 font-medium text-sm border border-amber-300 shadow-sm transition cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Rimescola
+              </button>
+            </div>
+
+            <!-- Avviso importante per la condivisione -->
+            <div id="local-file-warning" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 text-xs sm:text-sm text-red-900">
+              <p class="font-semibold flex items-center gap-1.5">
+                <span>⚠️</span> Nota sull'apertura da file locale
+              </p>
+              <p class="mt-1 text-red-800 leading-relaxed">
+                Stai aprendo questa pagina da un file locale o anteprima. Affinché i link funzionino sugli smartphone dei tuoi amici su WhatsApp, pubblica questa pagina online (es. GitHub Pages, Netlify o Tiiny.host) e genera i link da lì!
+              </p>
+            </div>
+
+            <!-- Lista Partecipanti -->
+            <div>
+              <div class="flex items-center justify-between mb-3 px-1">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Invia il link privato a ciascuno
+                </h3>
+                <span class="text-xs text-slate-500">6 partecipanti</span>
+              </div>
+
+              <div id="participants-list" class="space-y-3">
+                <!-- Generato dinamicamente via JS -->
+              </div>
+            </div>
+
+            <!-- Regola d'oro -->
+            <div class="pt-2 border-t border-slate-100 text-center">
+              <p class="text-xs text-slate-500">
+                🔒 <strong>Regola d'oro:</strong> Non aprire i link degli altri! Apri solo il tuo per scoprire a chi fare il regalo.
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VISTA 2: PARTECIPANTE (Apertura Link Segreto)             -->
+      <!-- ========================================================= -->
+      <section id="participant-view" class="hidden">
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-xl border border-amber-100 overflow-hidden text-center">
+          
+          <!-- Intestazione Festiva -->
+          <div class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-red-900 px-6 py-9 sm:px-8 text-white relative">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 mb-4 text-4xl animate-float">
+              🎁
+            </div>
+            <p class="text-amber-300 font-semibold text-xs uppercase tracking-widest mb-1">
+              Secret Santa • Biglietto Riservato
+            </p>
+            <h1 class="font-serif-festive text-3xl sm:text-4xl font-bold text-white">
+              Ciao <span id="giver-name" class="text-amber-300">...</span>!
+            </h1>
+          </div>
+
+          <!-- Corpo Biglietto -->
+          <div class="p-6 sm:p-10">
+            
+            <!-- Stato 1: Ancora coperto -->
+            <div id="reveal-prompt" class="space-y-6">
+              <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-md mx-auto">
+                È il momento di scoprire chi riceverà il tuo regalo quest'anno. Assicurati che nessuno stia sbirciando lo schermo!
+              </p>
+
+              <button
+                id="reveal-btn"
+                type="button"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 active:scale-95 text-white font-bold text-base sm:text-lg shadow-lg shadow-red-700/25 transition cursor-pointer"
+              >
+                <span>✨ Scopri a chi devi fare il regalo</span>
+              </button>
+            </div>
+
+            <!-- Stato 2: Rivelato -->
+            <div id="reveal-result" class="hidden space-y-6">
+              <div class="bg-gradient-to-b from-amber-50 to-red-50/60 border-2 border-amber-300 rounded-2xl p-6 sm:p-8 animate-reveal">
+                <p class="text-xs font-bold uppercase tracking-widest text-emerald-800 mb-2">
+                  Quest'anno farai il regalo a:
+                </p>
+                <div id="receiver-name" class="font-serif-festive text-4xl sm:text-5xl font-extrabold text-red-700 py-2">
+                  ---
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-3">
+                  🤫 Acqua in bocca! Mantieni il segreto fino allo scambio dei regali.
+                </p>
+              </div>
+
+              <button
+                id="hide-again-btn"
+                type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer"
+              >
+                Nascondi di nuovo il nome
+              </button>
+            </div>
+
+            <!-- Stato Errore Link -->
+            <div id="invalid-link-box" class="hidden bg-red-50 border border-red-200 rounded-2xl p-5 text-red-800 text-sm">
+              Questo link sembra non essere valido o è incompleto. Chiedi all'organizzatore di inviartelo di nuovo!
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast di notifica (sostituisce alert) -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-slate-900 text-white text-sm font-medium px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5"
+  >
+    <span class="text-emerald-400">✓</span>
+    <span id="toast-message">Link copiato negli appunti!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-4 text-center text-xs text-slate-400">
+    Secret Santa • Estrazione privata a ciclo unico
+  </footer>
+
+  <script>
+    /**
+     * Lista fissa dei partecipanti richiesti.
+     */
+    const PARTICIPANTS = [
+      "Alessia",
+      "Anna",
+      "Francesco",
+      "Paolo",
+      "Chiara",
+      "Emily"
+    ];
+
+    /**
+     * Regole di esclusione dirette:
+     * chiave = chi fa il regalo (giver), valore = array di destinatari vietati (receiver).
+     */
+    const EXCLUSIONS = {
+      "Alessia": ["Francesco"]
+    };
+
+    /**
+     * Chiave semplice per offuscare il payload Base64 nell'URL
+     * ed evitare che il destinatario sia leggibile ad occhio nudo nel link.
+     */
+    const OBFUSCATION_KEY = "SecretSanta2026!#";
+
+    function xorTransform(text, key) {
+      let result = "";
+      for (let i = 0; i < text.length; i++) {
+        const charCode = text.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+        result += String.fromCharCode(charCode);
+      }
+      return result;
+    }
+
+    function encodeSecretPayload(giver, receiver) {
+      const payload = JSON.stringify({ g: giver, r: receiver });
+      const utf8Bytes = new TextEncoder().encode(payload);
+      let binary = "";
+      for (let i = 0; i < utf8Bytes.length; i++) {
+        binary += String.fromCharCode(utf8Bytes[i]);
+      }
+      const xored = xorTransform(binary, OBFUSCATION_KEY);
+      return btoa(xored)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+    }
+
+    function decodeSecretPayload(token) {
+      try {
+        let base64 = decodeURIComponent(token).replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4 !== 0) {
+          base64 += "=";
+        }
+        const xored = atob(base64);
+        const binary = xorTransform(xored, OBFUSCATION_KEY);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        return JSON.parse(jsonStr);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /**
+     * Verifica se una mappa di abbinamenti rispetta tutte le regole di esclusione.
+     */
+    function respectsExclusions(assignments, exclusions) {
+      for (const [giver, forbiddenList] of Object.entries(exclusions)) {
+        const assignedReceiver = assignments[giver];
+        if (forbiddenList.includes(assignedReceiver)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    /**
+     * Genera un'estrazione a CICLO UNICO (permutazione ciclica di lunghezza N):
+     * A -> B -> C -> D -> E -> F -> A
+     * Questo garantisce matematicamente che:
+     * 1) Nessuno peschi sé stesso.
+     * 2) Non esistano sotto-cicli o coppie reciproche (es. A <-> B).
+     * 3) Rispetti rigorosamente tutte le esclusioni (es. Alessia -> Francesco vietato).
+     */
+    function generateSingleCyclePairs(names, exclusions = EXCLUSIONS) {
+      let attempts = 0;
+      const maxAttempts = 5000;
+
+      while (attempts < maxAttempts) {
+        attempts++;
+        const shuffled = [...names];
+        // Algoritmo Fisher-Yates
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        const assignments = {};
+        for (let i = 0; i < shuffled.length; i++) {
+          const giver = shuffled[i];
+          const receiver = shuffled[(i + 1) % shuffled.length];
+          assignments[giver] = receiver;
+        }
+
+        if (respectsExclusions(assignments, exclusions)) {
+          return assignments;
+        }
+      }
+
+      // Fallback deterministico garantito in caso di vincoli estremi
+      const fallbackOrder = ["Alessia", "Anna", "Francesco", "Paolo", "Chiara", "Emily"];
+      const fallbackAssignments = {};
+      for (let i = 0; i < fallbackOrder.length; i++) {
+        fallbackAssignments[fallbackOrder[i]] = fallbackOrder[(i + 1) % fallbackOrder.length];
+      }
+      return fallbackAssignments;
+    }
+
+    /**
+     * Mostra una notifica toast non bloccante.
+     */
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const toastMessage = document.getElementById("toast-message");
+      toastMessage.textContent = message;
+
+      toast.classList.remove("opacity-0", "translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      if (toastTimeout) {
+        clearTimeout(toastTimeout);
+      }
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-3");
+      }, 2600);
+    }
+
+    /**
+     * Copia un testo negli appunti con fallback per browser/contesti non HTTPS.
+     */
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (err) {
+          // Procede con il fallback
+        }
+      }
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      let success = false;
+      try {
+        success = document.execCommand("copy");
+      } catch (err) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+      return success;
+    }
+
+    /**
+     * Renderizza la vista dell'organizzatore con i link segreti per ogni partecipante.
+     */
+    function renderOrganizerView() {
+      const organizerView = document.getElementById("organizer-view");
+      organizerView.classList.remove("hidden");
+
+      if (window.location.protocol === "file:") {
+        document.getElementById("local-file-warning").classList.remove("hidden");
+      }
+
+      const listContainer = document.getElementById("participants-list");
+      const drawIdBadge = document.getElementById("draw-id-badge");
+
+      function buildDraw() {
+        const assignments = generateSingleCyclePairs(PARTICIPANTS, EXCLUSIONS);
+        const randomId = Math.random().toString(36).substring(2, 6).toUpperCase();
+        drawIdBadge.textContent = `#${randomId}`;
+
+        const baseUrl = window.location.href.split("#")[0].split("?")[0];
+        listContainer.innerHTML = "";
+
+        PARTICIPANTS.forEach((giver) => {
+          const receiver = assignments[giver];
+          const token = encodeSecretPayload(giver, receiver);
+          const shareUrl = `${baseUrl}#s=${token}`;
+          const whatsappText = encodeURIComponent(
+            `Ciao ${giver}! 🎅 Ecco il tuo link segreto per il Secret Santa (non condividerlo con nessuno): ${shareUrl}`
+          );
+
+          const row = document.createElement("div");
+          row.className =
+            "flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-slate-50/90 hover:bg-amber-50/50 border border-slate-200/80 transition";
+
+          row.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-700 to-emerald-800 text-white font-bold flex items-center justify-center text-sm shadow-sm shrink-0">
+                ${giver.charAt(0)}
+              </div>
+              <div>
+                <p class="font-semibold text-slate-900 text-sm sm:text-base">${giver}</p>
+                <p class="text-xs text-slate-500">Biglietto segreto pronto</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-auto">
+              <button
+                type="button"
+                data-copy-btn
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 active:scale-95 text-slate-700 font-medium text-xs sm:text-sm border border-slate-300 shadow-xs transition cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>Copia link</span>
+              </button>
+              <a
+                href="https://wa.me/?text=${whatsappText}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-medium text-xs sm:text-sm shadow-xs transition"
+              >
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          `;
+
+          const copyBtn = row.querySelector("[data-copy-btn]");
+          copyBtn.addEventListener("click", async () => {
+            const ok = await copyToClipboard(shareUrl);
+            if (ok) {
+              const labelSpan = copyBtn.querySelector("span");
+              const originalText = labelSpan.textContent;
+              labelSpan.textContent = "Copiato!";
+              copyBtn.classList.add("border-emerald-500", "text-emerald-700", "bg-emerald-50");
+              showToast(`Link segreto di ${giver} copiato negli appunti!`);
+              setTimeout(() => {
+                labelSpan.textContent = originalText;
+                copyBtn.classList.remove("border-emerald-500", "text-emerald-700", "bg-emerald-50");
+              }, 1800);
+            } else {
+              showToast("Impossibile copiare automaticamente il link.");
+            }
+          });
+
+          listContainer.appendChild(row);
+        });
+      }
+
+      // Prima generazione automatica all'apertura
+      buildDraw();
+
+      // Pulsante rimescola
+      document.getElementById("regenerate-btn").addEventListener("click", () => {
+        buildDraw();
+        showToast("Nuova estrazione generata (vincolo Alessia → Francesco rispettato)!");
+      });
+    }
+
+    /**
+     * Renderizza la vista dedicata al singolo partecipante che apre il suo link.
+     */
+    function renderParticipantView(encodedToken) {
+      const participantView = document.getElementById("participant-view");
+      participantView.classList.remove("hidden");
+
+      const data = decodeSecretPayload(encodedToken);
+
+      if (!data || !data.g || !data.r) {
+        document.getElementById("giver-name").textContent = "Amico";
+        document.getElementById("reveal-prompt").classList.add("hidden");
+        document.getElementById("invalid-link-box").classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("giver-name").textContent = data.g;
+      document.getElementById("receiver-name").textContent = data.r;
+
+      const revealPrompt = document.getElementById("reveal-prompt");
+      const revealResult = document.getElementById("reveal-result");
+
+      document.getElementById("reveal-btn").addEventListener("click", () => {
+        revealPrompt.classList.add("hidden");
+        revealResult.classList.remove("hidden");
+      });
+
+      document.getElementById("hide-again-btn").addEventListener("click", () => {
+        revealResult.classList.add("hidden");
+        revealPrompt.classList.remove("hidden");
+      });
+    }
+
+    /**
+     * Inizializzazione al caricamento della pagina:
+     * controlla se nell'URL è presente un parametro segreto (#s=... o ?s=...).
+     */
+    function initApp() {
+      const hash = window.location.hash;
+      const searchParams = new URLSearchParams(window.location.search);
+
+      let token = null;
+      if (hash && hash.startsWith("#s=")) {
+        token = hash.slice(3);
+      } else if (searchParams.has("s")) {
+        token = searchParams.get("s");
+      }
+
+      if (token) {
+        renderParticipantView(token);
+      } else {
+        renderOrganizerView();
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
